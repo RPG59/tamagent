@@ -4,7 +4,11 @@
     <meta charset="UTF-8" />
     <link rel="icon" href="data:," />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Тамагент — раунд</title>
+    <meta
+      name="description"
+      content="Тамагент — настольное устройство для работы с ИИ-агентами: голос в обе стороны, экран с живым персонажем и поддержка Claude Code, Codex и OpenCode. Запись в ранний доступ и пилот."
+    />
+    <title>Тамагент — голос, экран и тело для вашего агента</title>
     <style>
       @font-face {
         font-family: "Unbounded";
@@ -45,10 +49,12 @@
         --panel: #15122a;
         --panel-2: #1d1838;
         --amber: #ffb224;
+        --amber-hi: #ffc555;
         --cream: #f4ecdd;
-        --muted: #8f88a8;
-        --alarm: #ff4b5c;
-        --line: rgba(244, 236, 221, 0.12);
+        --muted: #9f98b8;
+        --ok: #55c878;
+        --alarm: #ff5c6c;
+        --line: rgba(244, 236, 221, 0.13);
         --c-cost: #7a68d8;
         --c-chan: #c2607c;
         --c-left: #c48612;
@@ -62,20 +68,26 @@
       }
       html {
         scroll-behavior: smooth;
+        color-scheme: dark;
+        scrollbar-color: rgba(244, 236, 221, 0.22) var(--ink);
+      }
+      ::selection {
+        background: rgba(255, 178, 36, 0.28);
+        color: var(--cream);
       }
       body {
         background: var(--ink);
         color: var(--cream);
         font-family: var(--f-text);
-        font-size: 20px;
-        line-height: 1.5;
+        font-size: 19px;
+        line-height: 1.55;
         background-image:
           radial-gradient(
             1400px 900px at 70% 0%,
             #1e173f 0%,
             rgba(12, 10, 22, 0) 70%
           ),
-          radial-gradient(rgba(244, 236, 221, 0.07) 1.5px, transparent 1.7px);
+          radial-gradient(rgba(244, 236, 221, 0.06) 1.5px, transparent 1.7px);
         background-size:
           auto,
           48px 48px;
@@ -83,9 +95,9 @@
         background-attachment: scroll;
       }
       .wrap {
-        max-width: 1560px;
+        max-width: 1520px;
         margin: 0 auto;
-        padding: 0 80px;
+        padding: 0 72px;
       }
       h1,
       h2,
@@ -93,16 +105,18 @@
       .d {
         font-family: var(--f-display);
         font-weight: 800;
-        letter-spacing: -0.02em;
-        line-height: 1.02;
+        letter-spacing: -0.025em;
+        line-height: 1.05;
+        text-wrap: balance;
       }
       .note {
         color: var(--muted);
-        font-size: 17px;
-        line-height: 1.45;
+        font-size: 16px;
+        line-height: 1.5;
       }
       a {
         color: inherit;
+        text-underline-offset: 0.24em;
       }
       :focus-visible {
         outline: 3px solid var(--amber);
@@ -112,93 +126,153 @@
 
       /* hero */
       .hero {
-        min-height: min(100vh, 960px);
+        min-height: min(92vh, 920px);
         display: grid;
-        grid-template-columns: minmax(0, 1fr) 560px;
+        grid-template-columns: minmax(0, 1fr) 540px;
         column-gap: 64px;
         align-items: center;
-        padding-top: 40px;
+        padding-top: 64px;
         padding-bottom: 56px;
       }
       .hero h1 {
-        font-size: clamp(88px, 6.9vw, 132px);
+        font-size: clamp(56px, 5.8vw, 96px);
       }
       .hero .sub {
         font-family: var(--f-display);
         font-weight: 300;
-        font-size: clamp(26px, 2.1vw, 38px);
-        line-height: 1.2;
+        font-size: clamp(24px, 2vw, 34px);
+        line-height: 1.24;
         margin-top: 18px;
-        max-width: 17em;
+        max-width: 20em;
+        color: var(--cream);
       }
-      .offer {
-        margin-top: 56px;
-        padding-top: 30px;
+      .pitch {
+        margin-top: 48px;
+        padding-top: 28px;
         border-top: 2px solid var(--amber);
-        max-width: 760px;
+        max-width: 720px;
       }
-      .offer .today {
-        font-family: var(--f-text);
-        font-weight: 600;
-        color: var(--amber);
-        font-size: 22px;
+      .pitch .deal {
+        font-size: clamp(32px, 2.8vw, 50px);
       }
-      .offer .deal {
-        font-size: clamp(42px, 3.5vw, 66px);
-        margin-top: 10px;
-        white-space: nowrap;
-      }
-      .offer .deal span {
+      .pitch .deal span {
         color: var(--amber);
       }
-      .offer p {
+      .pitch p {
         margin-top: 18px;
-        max-width: 34em;
+        max-width: 58ch;
+        color: rgba(244, 236, 221, 0.9);
       }
-      .offer .clock {
-        margin-top: 22px;
+      .specs {
+        margin-top: 28px;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 24px;
+        padding: 20px 0;
+        border-top: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+        font-variant-numeric: tabular-nums;
+      }
+      .specs b {
+        display: block;
+        font-family: var(--f-display);
+        font-weight: 800;
+        font-size: clamp(22px, 1.9vw, 30px);
+        color: var(--cream);
+        line-height: 1.1;
+      }
+      .specs span {
+        display: block;
+        margin-top: 6px;
+        font-size: 14px;
+        line-height: 1.4;
+        color: var(--muted);
+      }
+      .hero-actions {
+        margin-top: 32px;
         display: flex;
-        align-items: baseline;
-        gap: 16px;
+        align-items: center;
+        gap: 28px;
         flex-wrap: wrap;
       }
-      .offer .clock b {
-        font-family: var(--f-display);
-        font-weight: 800;
-        font-size: 40px;
-        color: var(--cream);
-        font-variant-numeric: tabular-nums;
-        min-width: 6.2em;
-      }
       .btn {
-        display: inline-block;
-        margin-top: 30px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
         font-family: var(--f-display);
         font-weight: 800;
-        font-size: 24px;
+        font-size: 20px;
+        line-height: 1.1;
         color: var(--ink);
         background: var(--amber);
         border: 0;
         border-radius: 14px;
-        padding: 18px 34px;
+        padding: 18px 32px;
         cursor: pointer;
         text-decoration: none;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.34);
+        transition:
+          background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
       }
       .btn:hover {
-        background: #ffc555;
+        background: var(--amber-hi);
+        transform: translateY(-1px);
+      }
+      .btn:active {
+        transform: translateY(0);
       }
       .btn[disabled] {
         background: #4a4266;
-        color: #a9a2c2;
+        color: #c2bbd8;
         cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+      }
+      .btn-ghost {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--f-text);
+        font-weight: 600;
+        font-size: 15px;
+        color: var(--cream);
+        background: transparent;
+        border: 1.5px solid rgba(244, 236, 221, 0.28);
+        border-radius: 12px;
+        padding: 13px 20px;
+        cursor: pointer;
+        transition:
+          border-color 0.2s,
+          background-color 0.2s;
+      }
+      .btn-ghost:hover {
+        border-color: var(--amber);
+        background: rgba(255, 178, 36, 0.08);
+      }
+      .hero .watch {
+        font-size: 16px;
+        color: var(--muted);
+        text-decoration: none;
+        padding: 8px 0;
+        border-bottom: 1px solid rgba(244, 236, 221, 0.24);
+        transition:
+          color 0.2s,
+          border-color 0.2s;
+      }
+      .hero .watch:hover {
+        color: var(--amber);
+        border-color: var(--amber);
       }
       .device {
         position: relative;
-        width: 560px;
-        height: 620px;
+        width: 540px;
+        height: 600px;
         border-radius: 28px;
         overflow: hidden;
         background: #17122e;
+        box-shadow: 0 28px 64px rgba(3, 2, 10, 0.55);
       }
       .device img {
         position: absolute;
@@ -222,193 +296,282 @@
         left: 22px;
         bottom: 16px;
         right: 22px;
-        font-size: 15px;
-        color: rgba(244, 236, 221, 0.62);
+        font-size: 14px;
+        line-height: 1.4;
+        color: rgba(244, 236, 221, 0.72);
       }
 
-      /* round */
+      /* sections */
       section {
-        padding: 92px 0 0;
+        padding: 96px 0 0;
       }
       section h2 {
-        font-size: clamp(40px, 3.2vw, 60px);
+        font-size: clamp(36px, 3.1vw, 56px);
       }
       section .lead {
-        margin-top: 14px;
-        max-width: 44em;
-        color: var(--cream);
+        margin-top: 16px;
+        max-width: 58ch;
+        color: rgba(244, 236, 221, 0.88);
       }
-      .round {
+
+      /* interest form section */
+      #interest {
+        padding-top: 76px;
+      }
+      .interest-grid {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) 520px;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 560px);
         column-gap: 64px;
         align-items: start;
-        margin-top: 40px;
+        margin-top: 32px;
       }
-      .cap {
-        display: grid;
-        grid-template-columns: repeat(20, 1fr);
-        gap: 6px;
-      }
-      .cell {
-        aspect-ratio: 1;
-        border-radius: 5px;
-        background: rgba(244, 236, 221, 0.07);
-        border: 1px solid rgba(244, 236, 221, 0.1);
-      }
-      .cell.sold {
-        background: var(--amber);
-        border-color: var(--amber);
-        box-shadow: 0 0 16px rgba(255, 178, 36, 0.45);
-      }
-      .cell.initial {
-        background: #55c878;
-        border-color: #55c878;
-        box-shadow: 0 0 16px rgba(85, 200, 120, 0.45);
-      }
-      .cell.pop {
-        animation: pop 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both;
-      }
-      @keyframes pop {
-        0% {
-          transform: scale(0.2);
-        }
-        100% {
-          transform: scale(1);
-        }
-      }
-      .tally {
-        display: flex;
-        align-items: flex-end;
-        justify-content: space-between;
-        gap: 36px;
-        margin-top: 30px;
-      }
-      .tally .sum {
-        font-size: clamp(44px, 3.6vw, 68px);
-        white-space: nowrap;
-      }
-      .tally .of {
-        color: var(--muted);
-        font-size: 20px;
-        margin-top: 6px;
-        white-space: nowrap;
-      }
-      .tally canvas {
-        width: 260px;
-        height: 195px;
-        flex: none;
-        margin-bottom: -14px;
-      }
-      .latest {
-        margin-top: 26px;
+      .tracks {
         list-style: none;
         border-top: 1px solid var(--line);
       }
-      .latest li {
-        display: flex;
-        justify-content: space-between;
-        gap: 20px;
-        padding: 12px 0;
+      .tracks li {
+        padding: 20px 0;
         border-bottom: 1px solid var(--line);
       }
-      .latest li span:last-child {
-        color: var(--muted);
-        white-space: nowrap;
-      }
-      .latest .empty {
-        color: var(--muted);
+      .tracks b {
         display: block;
+        font-family: var(--f-display);
+        font-weight: 700;
+        font-size: 21px;
+        color: var(--cream);
       }
-      .latest li span.empty {
-        white-space: normal;
-        min-width: 0;
+      .tracks span {
+        display: block;
+        margin-top: 6px;
+        font-size: 16px;
+        line-height: 1.5;
+        color: var(--muted);
+        max-width: 48ch;
       }
-      form {
+      .pet-dock {
+        margin-top: 28px;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        padding: 18px 22px;
+        border-radius: 18px;
+        background: rgba(21, 18, 42, 0.72);
+        border: 1px solid var(--line);
+      }
+      .pet-dock canvas {
+        width: 112px;
+        height: 84px;
+        flex: none;
+      }
+      .pet-dock p {
+        font-size: 15px;
+        line-height: 1.5;
+        color: var(--muted);
+        max-width: 38ch;
+      }
+      .pet-dock p strong {
+        display: block;
+        color: var(--cream);
+        font-weight: 600;
+        margin-bottom: 2px;
+      }
+
+      .form-card {
         background: var(--panel);
         border: 1px solid var(--line);
         border-radius: 22px;
-        padding: 30px;
+        padding: 28px;
+        box-shadow: 0 24px 60px rgba(4, 3, 12, 0.45);
       }
       fieldset {
         border: 0;
       }
       legend,
       label.f {
-        display: block;
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
         font-weight: 600;
-        margin-bottom: 12px;
+        font-size: 15px;
+        margin-bottom: 8px;
+        color: var(--cream);
       }
-      .shares {
+      label.f {
+        margin-top: 16px;
+      }
+      .req {
+        color: var(--amber);
+        margin-left: 4px;
+      }
+      .opt {
+        font-weight: 400;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .roles {
         display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 10px;
       }
-      .shares input {
+      .roles input {
         position: absolute;
         opacity: 0;
         pointer-events: none;
       }
-      .shares label {
+      .roles label {
         display: flex;
-        justify-content: space-between;
-        align-items: baseline;
-        gap: 14px;
-        padding: 16px 20px;
-        border: 1.5px solid rgba(244, 236, 221, 0.22);
+        flex-direction: column;
+        gap: 4px;
+        padding: 14px 16px;
+        border: 1.5px solid rgba(244, 236, 221, 0.2);
         border-radius: 14px;
         cursor: pointer;
+        background: rgba(12, 10, 22, 0.35);
+        transition:
+          border-color 0.18s,
+          background-color 0.18s;
       }
-      .shares label b {
+      .roles label:hover {
+        border-color: rgba(244, 236, 221, 0.42);
+      }
+      .roles label b {
         font-family: var(--f-display);
-        font-weight: 800;
-        font-size: 28px;
+        font-weight: 700;
+        font-size: 16px;
+        line-height: 1.2;
+        color: var(--cream);
       }
-      .shares input:checked + label {
+      .roles label span {
+        font-size: 13px;
+        line-height: 1.35;
+        color: var(--muted);
+      }
+      .roles input:checked + label {
         border-color: var(--amber);
-        background: rgba(255, 178, 36, 0.1);
+        background: rgba(255, 178, 36, 0.11);
       }
-      .shares input:focus-visible + label {
+      .roles input:checked + label span {
+        color: rgba(244, 236, 221, 0.86);
+      }
+      .roles input:focus-visible + label {
         outline: 3px solid var(--amber);
-        outline-offset: 3px;
+        outline-offset: 2px;
       }
-      .shares input:disabled + label {
-        opacity: 0.35;
-        cursor: not-allowed;
-      }
-      label.f {
-        margin-top: 24px;
-      }
-      input[type="text"] {
+
+      input[type="email"],
+      input[type="text"],
+      textarea {
         width: 100%;
         font: inherit;
+        font-size: 17px;
+        line-height: 1.45;
         color: var(--cream);
+        caret-color: var(--amber);
         background: var(--ink);
         border: 1.5px solid rgba(244, 236, 221, 0.22);
         border-radius: 14px;
-        padding: 15px 18px;
+        padding: 14px 16px;
+        transition:
+          border-color 0.18s,
+          background-color 0.18s;
       }
-      input[type="text"]::placeholder {
-        color: #6f6889;
+      textarea {
+        resize: vertical;
+        min-height: 68px;
       }
-      form .btn {
+      input[type="email"]::placeholder,
+      input[type="text"]::placeholder,
+      textarea::placeholder {
+        color: #938cae;
+      }
+      input[type="email"]:hover,
+      input[type="text"]:hover,
+      textarea:hover {
+        border-color: rgba(244, 236, 221, 0.4);
+      }
+      input[type="email"]:focus,
+      input[type="text"]:focus,
+      textarea:focus {
+        border-color: var(--amber);
+        outline: none;
+      }
+      input[aria-invalid="true"],
+      textarea[aria-invalid="true"] {
+        border-color: var(--alarm);
+      }
+      .field-err {
+        display: block;
+        margin-top: 6px;
+        font-size: 14px;
+        line-height: 1.35;
+        color: var(--alarm);
+      }
+      .field-err:empty {
+        display: none;
+      }
+      .hp {
+        position: absolute;
+        left: -9999px;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+      }
+      .form-card .btn {
         width: 100%;
-        margin-top: 22px;
+        margin-top: 18px;
       }
-      #status {
-        min-height: 1.5em;
-        margin-top: 16px;
-        color: var(--amber);
+      #form-status {
+        margin-top: 12px;
+        font-size: 15px;
         font-weight: 600;
+        color: var(--amber);
       }
-      #status.err {
+      #form-status:empty {
+        display: none;
+      }
+      #form-status.err {
         color: var(--alarm);
       }
       .legal {
-        margin-top: 14px;
-        font-size: 16px;
-        line-height: 1.45;
+        margin-top: 12px;
+        font-size: 14px;
+        line-height: 1.5;
+        color: var(--muted);
+      }
+      .done-panel {
+        padding: 8px 0 4px;
+      }
+      .done-panel:focus {
+        outline: none;
+      }
+      .done-mark {
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: rgba(85, 200, 120, 0.14);
+        border: 1.5px solid rgba(85, 200, 120, 0.55);
+        color: var(--ok);
+      }
+      .done-panel h3 {
+        margin-top: 20px;
+        font-size: 28px;
         color: var(--cream);
-        opacity: 0.78;
+      }
+      .done-panel p {
+        margin-top: 12px;
+        font-size: 16px;
+        line-height: 1.55;
+        color: rgba(244, 236, 221, 0.88);
+      }
+      .done-panel .note {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .done-panel .btn-ghost {
+        margin-top: 24px;
       }
 
       /* charts */
@@ -416,7 +579,7 @@
         margin-top: 56px;
       }
       .chart h3 {
-        font-size: 30px;
+        font-size: 28px;
       }
       .chart .src {
         margin-top: 8px;
@@ -455,6 +618,7 @@
         display: flex;
         gap: 2px;
         margin-top: 14px;
+        font-variant-numeric: tabular-nums;
       }
       .keys > div {
         min-width: 0;
@@ -466,7 +630,7 @@
         gap: 12px;
         font-family: var(--f-display);
         font-weight: 800;
-        font-size: 33px;
+        font-size: 30px;
         white-space: nowrap;
       }
       .keys i,
@@ -480,8 +644,9 @@
       .keys span {
         display: block;
         margin-top: 4px;
-        font-size: 18px;
-        line-height: 1.4;
+        font-size: 16px;
+        line-height: 1.45;
+        color: rgba(244, 236, 221, 0.85);
       }
       .two {
         display: grid;
@@ -517,6 +682,7 @@
       .rows {
         display: grid;
         gap: 18px;
+        font-variant-numeric: tabular-nums;
       }
       .rows b {
         display: flex;
@@ -524,14 +690,15 @@
         gap: 12px;
         font-family: var(--f-display);
         font-weight: 800;
-        font-size: 34px;
+        font-size: 32px;
         white-space: nowrap;
       }
       .rows span {
         display: block;
-        font-size: 17px;
-        line-height: 1.4;
-        margin-top: 2px;
+        font-size: 16px;
+        line-height: 1.45;
+        margin-top: 3px;
+        color: rgba(244, 236, 221, 0.85);
       }
       .plan {
         display: grid;
@@ -542,6 +709,7 @@
         margin-top: 26px;
         border-bottom: 1px solid rgba(244, 236, 221, 0.28);
         padding: 0 8px;
+        font-variant-numeric: tabular-nums;
       }
       .plan .col {
         display: flex;
@@ -553,12 +721,12 @@
       .plan .val {
         font-family: var(--f-display);
         font-weight: 800;
-        font-size: 26px;
+        font-size: 25px;
         white-space: nowrap;
       }
       .plan .rev {
-        font-size: 17px;
-        color: var(--cream);
+        font-size: 16px;
+        color: var(--muted);
         margin-bottom: 10px;
         white-space: nowrap;
       }
@@ -574,27 +742,32 @@
         column-gap: 28px;
         padding: 10px 8px 0;
         text-align: center;
-        font-size: 18px;
+        font-size: 16px;
+        color: rgba(244, 236, 221, 0.85);
       }
       .funds {
         margin-top: 36px;
         display: grid;
         gap: 0;
         border-top: 1px solid var(--line);
+        font-variant-numeric: tabular-nums;
       }
       .funds div {
         display: grid;
-        grid-template-columns: 430px minmax(0, 1fr);
+        grid-template-columns: 400px minmax(0, 1fr);
         column-gap: 30px;
         align-items: baseline;
-        padding: 20px 0;
+        padding: 22px 0;
         border-bottom: 1px solid var(--line);
       }
       .funds b {
         font-family: var(--f-display);
         font-weight: 800;
-        font-size: 38px;
+        font-size: 34px;
         white-space: nowrap;
+      }
+      .funds span {
+        color: rgba(244, 236, 221, 0.88);
       }
       footer {
         margin-top: 96px;
@@ -602,11 +775,12 @@
         border-top: 1px solid var(--line);
         display: flex;
         justify-content: space-between;
-        gap: 40px;
+        align-items: baseline;
+        gap: 32px;
         flex-wrap: wrap;
       }
       footer p {
-        max-width: 44em;
+        max-width: 52ch;
       }
       [data-tip] {
         cursor: default;
@@ -617,7 +791,7 @@
         pointer-events: none;
         background: #f4ecdd;
         color: #0c0a16;
-        font-size: 16px;
+        font-size: 15px;
         line-height: 1.35;
         padding: 8px 12px;
         border-radius: 8px;
@@ -625,49 +799,15 @@
         opacity: 0;
         transform: translate(-50%, -130%);
         white-space: pre-line;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
       }
       @media (prefers-reduced-motion: reduce) {
         html {
           scroll-behavior: auto;
         }
-        .cell.pop {
-          animation: none;
-        }
         .device .glow {
           transition: none;
         }
-      }
-      /* the one place real money is involved: a voluntary beer fund for the team */
-      #beer .beer {
-        display: grid;
-        grid-template-columns: auto 1fr;
-        gap: 48px;
-        align-items: center;
-        background: var(--panel);
-        border: 1px solid var(--line);
-        border-radius: 28px;
-        padding: 40px 48px;
-      }
-      #beer .beer-qr {
-        width: 264px;
-        height: 264px;
-        background: var(--cream);
-        border-radius: 20px;
-        padding: 16px;
-      }
-      #beer .beer-qr svg {
-        display: block;
-        width: 100%;
-        height: 100%;
-      }
-      #beer h2 {
-        margin-bottom: 14px;
-      }
-      #beer p {
-        max-width: 880px;
-      }
-      #beer p + p {
-        margin-top: 12px;
       }
 
       /* ---- first screen: the device in front of a black hole; one button drops it in and the film opens on the other side ---- */
@@ -676,7 +816,7 @@
       #film .stage { position: relative; background: #050409; overflow: hidden; }
       #film .stage:focus { outline: none; }
       #film .bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; height: var(--bar);
-        padding: 0 28px; font-size: 13px; letter-spacing: .28em; color: rgba(244,236,221,.7); }
+        padding: 0 28px; font-size: 13px; letter-spacing: .28em; color: rgba(244,236,221,.76); }
       #film .bar nav { display: flex; align-items: center; gap: 10px; }
       #film .bar a, #film .close { font-family: var(--f-text); font-size: 14px; letter-spacing: .12em; line-height: 1; white-space: nowrap;
         padding: 9px 14px; border-radius: 999px; text-decoration: none; cursor: pointer; background: none; }
@@ -704,7 +844,7 @@
       #film.lit .egg-in { filter: brightness(1) contrast(1); }
       @keyframes drift { 0%, 100% { transform: translateY(-1.2%); } 50% { transform: translateY(1.2%); } }
 
-      /* everything that belongs to the closed portal: headline, the four notes, the button, the cue to the round */
+      /* everything that belongs to the closed portal: headline, the four notes, the button, the cue below */
       #film.js .front { display: block; position: absolute; inset: 0; z-index: 2; pointer-events: none; }
       #film .front > * { pointer-events: auto; }
       #film .head { position: absolute; left: 0; right: 0; top: max(var(--bar), calc(50% - var(--egg) * .5 - clamp(58px, 7.2vw, 118px))); text-align: center; pointer-events: none; padding: 0 20px; }
@@ -720,21 +860,21 @@
       #film .tag:nth-of-type(4) { transition-delay: 3s; }
       #film .tag:nth-of-type(5) { transition-delay: 3.2s; }
       #film .tag b { display: block; font-family: var(--f-text); font-size: 14px; letter-spacing: .14em; text-transform: uppercase; color: var(--cream); }
-      #film .tag span { display: block; margin-top: 4px; font-size: 13px; line-height: 1.4; color: rgba(244,236,221,.82); }
-      #film .tag i { display: inline-block; padding: 8px 12px; border-radius: 6px; background: rgba(12,10,22,.7); backdrop-filter: blur(3px); font-style: normal; }
+      #film .tag span { display: block; margin-top: 4px; font-size: 13px; line-height: 1.4; color: rgba(244,236,221,.84); }
+      #film .tag i { display: inline-block; padding: 8px 12px; border-radius: 6px; background: rgba(12,10,22,.72); backdrop-filter: blur(3px); font-style: normal; }
       #film .cta { position: absolute; left: 0; right: 0; top: calc(50% + var(--egg) * .48); text-align: center; pointer-events: none;
         opacity: 0; transform: translateY(10px); transition: opacity .9s ease 1.9s, transform .9s ease 1.9s; }
       #film.lit .cta { opacity: 1; transform: none; }
       #film .play { pointer-events: auto; display: inline-flex; align-items: center; gap: 14px; cursor: pointer; border: 0; border-radius: 999px;
         padding: 17px 30px 17px 26px; font-family: var(--f-display); font-weight: 800; font-size: 20px; letter-spacing: -.01em;
-        color: var(--ink); background: var(--amber); box-shadow: 0 0 44px rgba(255,178,36,.38); transition: transform .2s, background-color .2s; }
+        color: var(--ink); background: var(--amber); box-shadow: 0 10px 36px rgba(0, 0, 0, .5); transition: transform .2s, background-color .2s; }
       #film .play::before { content: ""; border-style: solid; border-width: 9px 0 9px 15px; border-color: transparent transparent transparent currentColor; }
-      #film .play:hover { background: #ffc555; transform: scale(1.04); }
+      #film .play:hover { background: var(--amber-hi); transform: scale(1.04); }
       #film .play:active { transform: scale(.98); }
       #film .cta small { display: table; margin: 12px auto 0; padding: 6px 12px; border-radius: 999px; background: rgba(12,10,22,.72); backdrop-filter: blur(3px);
-        font-size: 13px; letter-spacing: .22em; text-transform: uppercase; color: rgba(244,236,221,.78); }
+        font-size: 13px; letter-spacing: .22em; text-transform: uppercase; color: rgba(244,236,221,.82); }
       #film .down { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); padding: 6px 10px; white-space: nowrap;
-        font-size: 13px; letter-spacing: .22em; text-transform: uppercase; text-decoration: none; color: rgba(244,236,221,.55);
+        font-size: 13px; letter-spacing: .2em; text-transform: uppercase; text-decoration: none; color: rgba(244,236,221,.72);
         opacity: 0; transition: opacity .9s ease 2.6s, color .2s; }
       #film.lit .down { opacity: 1; }
       #film .down:hover { color: var(--amber); }
@@ -755,13 +895,13 @@
       #film .acts .full { display: none; }
       #film .acts [hidden] { display: none !important; }
       #film.js .end { position: absolute; left: 0; right: 0; top: var(--bar); bottom: 0; z-index: 4; display: flex; flex-direction: column; align-items: center; justify-content: center;
-        gap: 6px; padding: 24px; text-align: center; background: rgba(5,4,9,.86); backdrop-filter: blur(6px); }
+        gap: 10px; padding: 24px; text-align: center; background: rgba(5,4,9,.88); backdrop-filter: blur(6px); }
       #film.js .end[hidden] { display: none; }
-      #film .end .today { font-weight: 600; color: var(--amber); font-size: 18px; }
-      #film .end .deal { font-size: clamp(26px, 4.4vw, 68px); white-space: nowrap; }
+      #film .end .deal { font-size: clamp(26px, 4vw, 60px); }
       #film .end .deal span { color: var(--amber); }
-      #film .end .btn { margin-top: 26px; }
-      #film .end .again { margin-top: 14px; min-height: 44px; font-family: var(--f-text); font-size: 15px; color: var(--cream); background: none;
+      #film .end .end-sub { max-width: 44ch; font-size: 17px; color: rgba(244, 236, 221, 0.84); }
+      #film .end .btn { margin-top: 20px; }
+      #film .end .again { margin-top: 10px; min-height: 44px; font-family: var(--f-text); font-size: 15px; color: var(--cream); background: none;
         border: 1px solid rgba(244,236,221,.4); border-radius: 999px; padding: 0 22px; cursor: pointer; }
       #film .end .again:hover { background: rgba(244,236,221,.14); }
 
@@ -777,7 +917,8 @@
         #film .bar { padding: 0 16px; font-size: 11px; letter-spacing: .2em; }
         #film .bar a, #film .close { font-size: 12px; padding: 13px 12px; }
         #film .close { width: 44px; height: 44px; padding: 0; text-align: center; font-size: 15px; }
-        #film .end .deal { font-size: 7vw; }
+        #film .end .deal { font-size: clamp(24px, 7vw, 38px); }
+        #film .end .end-sub { font-size: 15px; }
         #film .close span { display: none; }
         #film .play { font-size: 18px; padding: 16px 26px 16px 22px; }
         #film .cta small { font-size: 12px; }
@@ -792,42 +933,48 @@
         #film .head .t { font-size: 30px; }
         #film .play { font-size: 17px; padding: 13px 24px 13px 20px; }
         #film .cta small { margin-top: 8px; }
-        #film .down { display: none; } /* no room; the round is one tap away in the bar */
+        #film .down { display: none; } /* no room; the link is one tap away in the bar */
       }
       @media (prefers-reduced-motion: reduce) {
         #film * { transition: none !important; animation: none !important; }
       }
 
-      /* ---- phones and narrow windows ---- */
+      /* ---- tablets, phones and narrow windows ---- */
+      @media (max-width: 1120px) {
+        .wrap { padding: 0 36px; }
+        .hero { grid-template-columns: minmax(0, 1fr) 440px; column-gap: 40px; }
+        .device { zoom: var(--z, 1); }
+        .interest-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 480px); column-gap: 40px; }
+        .two { column-gap: 40px; }
+        .market { grid-template-columns: 260px minmax(0, 1fr); column-gap: 24px; }
+        .funds div { grid-template-columns: 300px minmax(0, 1fr); }
+      }
       @media (max-width: 900px) {
-        body { font-size: 17px; }
+        body { font-size: 16px; }
         .wrap { padding: 0 20px; }
-        .hero { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-top: 64px; padding-bottom: 24px; row-gap: 40px; }
-        .hero h1 { font-size: clamp(46px, 14vw, 88px); }
-        .hero .sub { font-size: clamp(22px, 6vw, 30px); }
-        .offer { margin-top: 36px; }
-        .offer .deal { white-space: normal; font-size: clamp(34px, 9.5vw, 52px); }
-        .offer .clock b { font-size: 32px; min-width: 0; }
-        .hero .watch { display: block; margin: 18px 0 0; width: max-content; }
+        .hero { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-top: 56px; padding-bottom: 24px; row-gap: 36px; }
+        .hero h1 { font-size: clamp(44px, 13vw, 76px); }
+        .hero .sub { font-size: clamp(20px, 5.5vw, 28px); }
+        .pitch { margin-top: 32px; }
+        .pitch .deal { font-size: clamp(28px, 8vw, 44px); }
+        .specs { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+        .hero-actions { gap: 18px; }
         .device { zoom: var(--z, 1); justify-self: center; }
-        .btn { font-size: 20px; padding: 16px 26px; }
+        .btn { font-size: 18px; padding: 16px 24px; }
         section { padding-top: 64px; }
-        section h2 { font-size: clamp(30px, 8.5vw, 44px); }
-        .round { grid-template-columns: minmax(0, 1fr); row-gap: 32px; margin-top: 28px; }
-        .cap { grid-template-columns: repeat(10, 1fr); gap: 5px; }
-        .tally { flex-wrap: wrap; gap: 12px; }
-        .tally .sum { font-size: clamp(34px, 10vw, 52px); }
-        .tally .of { white-space: normal; font-size: 16px; }
-        .tally canvas { width: 180px; height: 135px; margin: 0; }
-        form { padding: 22px; }
-        .shares label b { font-size: 24px; }
+        section h2 { font-size: clamp(28px, 8vw, 42px); }
+        .interest-grid { grid-template-columns: minmax(0, 1fr); row-gap: 28px; margin-top: 24px; }
+        .form-card { order: -1; padding: 22px; }
+        .roles { grid-template-columns: minmax(0, 1fr); }
+        .pet-dock { padding: 14px 16px; gap: 14px; }
+        .pet-dock canvas { width: 88px; height: 66px; }
         .chart { margin-top: 44px; }
         .chart h3 { font-size: 22px; }
         .split { height: 56px; }
         .keys { flex-direction: column; gap: 16px; }
         .keys > div { flex: none !important; padding-right: 0; }
         .keys b { font-size: 26px; white-space: normal; }
-        .keys span { font-size: 16px; }
+        .keys span { font-size: 15px; }
         .two { grid-template-columns: minmax(0, 1fr); }
         .market { grid-template-columns: minmax(0, 1fr); row-gap: 24px; }
         .rows b { font-size: 26px; white-space: normal; }
@@ -837,10 +984,8 @@
         .plan .bar { width: 56px; }
         .years { column-gap: 12px; padding: 10px 0 0; font-size: 14px; }
         .funds div { grid-template-columns: minmax(0, 1fr); row-gap: 6px; }
-        .funds b { font-size: 28px; white-space: normal; }
-        #beer .beer { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 24px; justify-items: start; }
-        #beer .beer-qr { width: 220px; height: 220px; }
-        footer { flex-direction: column; gap: 16px; margin-top: 64px; }
+        .funds b { font-size: 26px; white-space: normal; }
+        footer { flex-direction: column; gap: 14px; margin-top: 64px; }
         #tip { display: none; }
       }
     </style>
@@ -856,7 +1001,7 @@
         <div class="bar">
           <span>ТАМАГЕНТ</span>
           <nav aria-label="Первый экран">
-            <a href="#round">1% за 5 млн руб. →</a>
+            <a href="#interest">Оставить контакт →</a>
             <button class="close" type="button" aria-label="Закрыть фильм"><span>Закрыть </span>✕</button>
           </nav>
         </div>
@@ -871,7 +1016,7 @@
             <button class="play" type="button"><span class="lbl">Смотреть фильм</span></button>
             <small>2:47 · со звуком</small>
           </div>
-          <a class="down" href="#offer">Раунд ниже ↓</a>
+          <a class="down" href="#overview">О продукте и пилоте ↓</a>
         </div>
         <video controls playsinline preload="metadata" poster="./assets/film/tamagent-film-poster.jpg" aria-label="Фильм о Тамагенте, 2 минуты 47 секунд">
           <source src="./assets/film/tamagent-film-web.mp4" type="video/mp4" />
@@ -881,37 +1026,52 @@
           <button class="full" type="button">На весь экран</button>
         </div>
         <div class="end" hidden>
-          <div class="today">Только сегодня</div>
-          <div class="deal d"><span>1%</span> за 5 млн руб.</div>
-          <a class="btn" href="#round">Выбрать долю</a>
+          <div class="deal d">Тамагент выходит <span>в пилот</span></div>
+          <p class="end-sub">
+            Оставьте почту, и мы пришлём условия пилота, новости о первой партии
+            и приглашение на демо.
+          </p>
+          <a class="btn" href="#interest">Оставить контакт</a>
           <button class="again" type="button">Смотреть ещё раз</button>
         </div>
       </div>
     </section>
 
-    <header class="wrap hero" id="offer">
+    <header class="wrap hero" id="overview">
       <div>
         <h1>Тамагент</h1>
         <p class="sub">Голос, экран и тело для вашего агента</p>
-        <div class="offer">
-          <div class="today">Только сегодня</div>
-          <div class="deal d"><span>1%</span> за 5 млн руб.</div>
+        <div class="pitch">
+          <h2 class="deal">Пилот: <span>1&nbsp;000&nbsp;устройств</span></h2>
           <p>
-            Оценка 500 млн руб. — запрос команды. Выручки пока нет, есть
-            прототип и фильм.
+            Рабочий прототип уже собран на ESP32-S3-BOX-3B: голос в обе стороны,
+            статус задач на экране и подключение к Claude Code, Codex, OpenCode
+            и другим агентам. Готовим серийный корпус и первую пилотную партию.
           </p>
-          <div class="clock">
-            <span>Предложение сгорает в полночь, осталось</span
-            ><b id="clock">--:--:--</b>
+          <div class="specs">
+            <div>
+              <b>~$99</b>
+              <span>целевая цена устройства</span>
+            </div>
+            <div>
+              <b>ESP32-S3</b>
+              <span>рабочий прототип на столе</span>
+            </div>
+            <div>
+              <b>1&nbsp;000&nbsp;шт.</b>
+              <span>первая пилотная партия</span>
+            </div>
           </div>
-          <a class="btn" href="#round">Выбрать долю</a>
-          <a class="watch" href="#film">Посмотреть фильм ↑</a>
+          <div class="hero-actions">
+            <a class="btn" href="#interest">Оставить контакт</a>
+            <a class="watch" href="#film">Смотреть фильм · 2:47 ↑</a>
+          </div>
         </div>
       </div>
       <figure class="device" id="device">
         <img
           id="plate"
-          alt="Тамагент: рендер будущего устройства"
+          alt="Тамагент: рендер серийного устройства"
           src="./assets/plates/hero_base.jpg"
         />
         <img
@@ -927,100 +1087,203 @@
           aria-hidden="true"
         ></canvas>
         <figcaption>
-          Рендер будущего устройства. Прототип работает на дев-ките
+          Рендер серийного корпуса. Рабочий прототип собран на дев-ките
           ESP32-S3-BOX-3B.
         </figcaption>
       </figure>
     </header>
 
-
     <main class="wrap">
-      <section id="round">
-        <h2>Раунд на 10%</h2>
+      <section id="interest">
+        <h2>Связаться с командой</h2>
         <p class="lead">
-          Одна клетка — 0,1% компании, 500 тыс. руб. Сто клеток заняты — раунд
-          закрыт.
+          Собираем контакты тех, кому интересен Тамагент: разработчиков в ранний
+          доступ, команд на пилот, инвесторов и производственных партнёров.
         </p>
-        <div class="round">
-          <div>
-            <div class="cap" id="cap" aria-label="Клетки раунда"></div>
-            <div class="tally">
-              <div>
-                <div class="sum d" id="sum">500 тыс. руб.</div>
-                <div class="of" id="of">
-                  собрано из 50 млн руб., занято 0,1% из 10%
-                </div>
-              </div>
+        <div class="interest-grid">
+          <div class="interest-info">
+            <ul class="tracks">
+              <li>
+                <b>Ранний доступ</b>
+                <span>
+                  Сообщим о старте предзаказа на первую партию по целевой цене
+                  $99.
+                </span>
+              </li>
+              <li>
+                <b>Пилот в команде</b>
+                <span>
+                  Обсудим поставку тестовых устройств и подключение к вашим
+                  агентам.
+                </span>
+              </li>
+              <li>
+                <b>Инвестиции и партнёрство</b>
+                <span>
+                  Пришлём материалы по экономике и договоримся о живом демо
+                  прототипа.
+                </span>
+              </li>
+            </ul>
+            <div class="pet-dock">
               <canvas
                 id="pet"
                 width="400"
                 height="300"
                 aria-hidden="true"
-                data-tip="Растёт на инвестициях"
               ></canvas>
+              <p id="pet-note">
+                <strong>Отвечаем лично</strong>
+                Пишем только по делу, без автоматических рассылок и спама.
+              </p>
             </div>
-            <ul class="latest" id="latest"></ul>
           </div>
-          <form id="form" novalidate>
-            <fieldset>
-              <legend>Доля</legend>
-              <div class="shares">
-                <input type="radio" name="share" id="s1" value="1" /><label
-                  for="s1"
-                  ><b>0,1%</b><span>500 тыс. руб.</span></label
-                >
-                <input type="radio" name="share" id="s5" value="5" /><label
-                  for="s5"
-                  ><b>0,5%</b><span>2,5 млн руб.</span></label
-                >
-                <input
-                  type="radio"
-                  name="share"
-                  id="s10"
-                  value="10"
-                  checked
-                /><label for="s10"><b>1%</b><span>5 млн руб.</span></label>
-              </div>
-            </fieldset>
-            <label class="f" for="who">Имя или ник</label>
-            <input
-              type="text"
-              id="who"
-              maxlength="24"
-              autocomplete="off"
-              placeholder="как вас записать"
-            />
-            <button class="btn" type="submit" id="go">Инвестировать</button>
-            <div id="status" role="status" aria-live="polite"></div>
-            <p class="legal">
-              Хакатон-демо. Денег не списываем, это не оферта и не предложение
-              ценных бумаг.
-            </p>
-          </form>
-        </div>
-      </section>
 
-      <section id="beer">
-        <div class="beer">
-          <div class="beer-qr" role="img" aria-label="QR-код: сбор команде на пиво">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37" shape-rendering="crispEdges"><path fill="#0C0A16" d="M2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM10 2h1v1h-1zM11 2h1v1h-1zM13 2h1v1h-1zM14 2h1v1h-1zM15 2h1v1h-1zM16 2h1v1h-1zM17 2h1v1h-1zM18 2h1v1h-1zM20 2h1v1h-1zM21 2h1v1h-1zM24 2h1v1h-1zM25 2h1v1h-1zM28 2h1v1h-1zM29 2h1v1h-1zM30 2h1v1h-1zM31 2h1v1h-1zM32 2h1v1h-1zM33 2h1v1h-1zM34 2h1v1h-1zM2 3h1v1h-1zM8 3h1v1h-1zM10 3h1v1h-1zM11 3h1v1h-1zM13 3h1v1h-1zM21 3h1v1h-1zM25 3h1v1h-1zM26 3h1v1h-1zM28 3h1v1h-1zM34 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM10 4h1v1h-1zM11 4h1v1h-1zM12 4h1v1h-1zM14 4h1v1h-1zM17 4h1v1h-1zM21 4h1v1h-1zM22 4h1v1h-1zM24 4h1v1h-1zM28 4h1v1h-1zM30 4h1v1h-1zM31 4h1v1h-1zM32 4h1v1h-1zM34 4h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM10 5h1v1h-1zM11 5h1v1h-1zM14 5h1v1h-1zM15 5h1v1h-1zM18 5h1v1h-1zM21 5h1v1h-1zM25 5h1v1h-1zM26 5h1v1h-1zM28 5h1v1h-1zM30 5h1v1h-1zM31 5h1v1h-1zM32 5h1v1h-1zM34 5h1v1h-1zM2 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM13 6h1v1h-1zM16 6h1v1h-1zM17 6h1v1h-1zM18 6h1v1h-1zM23 6h1v1h-1zM28 6h1v1h-1zM30 6h1v1h-1zM31 6h1v1h-1zM32 6h1v1h-1zM34 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM12 7h1v1h-1zM13 7h1v1h-1zM14 7h1v1h-1zM15 7h1v1h-1zM17 7h1v1h-1zM20 7h1v1h-1zM21 7h1v1h-1zM22 7h1v1h-1zM24 7h1v1h-1zM25 7h1v1h-1zM26 7h1v1h-1zM28 7h1v1h-1zM34 7h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM28 8h1v1h-1zM29 8h1v1h-1zM30 8h1v1h-1zM31 8h1v1h-1zM32 8h1v1h-1zM33 8h1v1h-1zM34 8h1v1h-1zM10 9h1v1h-1zM14 9h1v1h-1zM15 9h1v1h-1zM16 9h1v1h-1zM17 9h1v1h-1zM18 9h1v1h-1zM19 9h1v1h-1zM21 9h1v1h-1zM23 9h1v1h-1zM25 9h1v1h-1zM26 9h1v1h-1zM3 10h1v1h-1zM4 10h1v1h-1zM6 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM16 10h1v1h-1zM17 10h1v1h-1zM18 10h1v1h-1zM19 10h1v1h-1zM20 10h1v1h-1zM23 10h1v1h-1zM25 10h1v1h-1zM26 10h1v1h-1zM28 10h1v1h-1zM30 10h1v1h-1zM31 10h1v1h-1zM32 10h1v1h-1zM33 10h1v1h-1zM34 10h1v1h-1zM2 11h1v1h-1zM3 11h1v1h-1zM4 11h1v1h-1zM5 11h1v1h-1zM7 11h1v1h-1zM9 11h1v1h-1zM10 11h1v1h-1zM13 11h1v1h-1zM14 11h1v1h-1zM15 11h1v1h-1zM16 11h1v1h-1zM18 11h1v1h-1zM19 11h1v1h-1zM22 11h1v1h-1zM26 11h1v1h-1zM27 11h1v1h-1zM28 11h1v1h-1zM29 11h1v1h-1zM33 11h1v1h-1zM34 11h1v1h-1zM3 12h1v1h-1zM5 12h1v1h-1zM7 12h1v1h-1zM8 12h1v1h-1zM9 12h1v1h-1zM12 12h1v1h-1zM13 12h1v1h-1zM18 12h1v1h-1zM22 12h1v1h-1zM24 12h1v1h-1zM27 12h1v1h-1zM28 12h1v1h-1zM29 12h1v1h-1zM32 12h1v1h-1zM34 12h1v1h-1zM2 13h1v1h-1zM3 13h1v1h-1zM4 13h1v1h-1zM9 13h1v1h-1zM10 13h1v1h-1zM12 13h1v1h-1zM14 13h1v1h-1zM16 13h1v1h-1zM19 13h1v1h-1zM23 13h1v1h-1zM27 13h1v1h-1zM28 13h1v1h-1zM30 13h1v1h-1zM3 14h1v1h-1zM5 14h1v1h-1zM6 14h1v1h-1zM8 14h1v1h-1zM11 14h1v1h-1zM13 14h1v1h-1zM14 14h1v1h-1zM15 14h1v1h-1zM16 14h1v1h-1zM17 14h1v1h-1zM18 14h1v1h-1zM20 14h1v1h-1zM23 14h1v1h-1zM24 14h1v1h-1zM26 14h1v1h-1zM27 14h1v1h-1zM28 14h1v1h-1zM31 14h1v1h-1zM33 14h1v1h-1zM34 14h1v1h-1zM7 15h1v1h-1zM9 15h1v1h-1zM12 15h1v1h-1zM13 15h1v1h-1zM14 15h1v1h-1zM16 15h1v1h-1zM18 15h1v1h-1zM21 15h1v1h-1zM22 15h1v1h-1zM23 15h1v1h-1zM24 15h1v1h-1zM26 15h1v1h-1zM27 15h1v1h-1zM32 15h1v1h-1zM34 15h1v1h-1zM2 16h1v1h-1zM4 16h1v1h-1zM6 16h1v1h-1zM8 16h1v1h-1zM9 16h1v1h-1zM11 16h1v1h-1zM14 16h1v1h-1zM15 16h1v1h-1zM17 16h1v1h-1zM18 16h1v1h-1zM23 16h1v1h-1zM26 16h1v1h-1zM27 16h1v1h-1zM29 16h1v1h-1zM30 16h1v1h-1zM31 16h1v1h-1zM33 16h1v1h-1zM34 16h1v1h-1zM2 17h1v1h-1zM3 17h1v1h-1zM4 17h1v1h-1zM5 17h1v1h-1zM7 17h1v1h-1zM12 17h1v1h-1zM13 17h1v1h-1zM15 17h1v1h-1zM18 17h1v1h-1zM21 17h1v1h-1zM22 17h1v1h-1zM23 17h1v1h-1zM24 17h1v1h-1zM25 17h1v1h-1zM26 17h1v1h-1zM28 17h1v1h-1zM30 17h1v1h-1zM33 17h1v1h-1zM2 18h1v1h-1zM3 18h1v1h-1zM4 18h1v1h-1zM5 18h1v1h-1zM8 18h1v1h-1zM10 18h1v1h-1zM11 18h1v1h-1zM12 18h1v1h-1zM15 18h1v1h-1zM18 18h1v1h-1zM19 18h1v1h-1zM22 18h1v1h-1zM23 18h1v1h-1zM27 18h1v1h-1zM28 18h1v1h-1zM31 18h1v1h-1zM4 19h1v1h-1zM10 19h1v1h-1zM14 19h1v1h-1zM15 19h1v1h-1zM16 19h1v1h-1zM22 19h1v1h-1zM23 19h1v1h-1zM26 19h1v1h-1zM27 19h1v1h-1zM28 19h1v1h-1zM29 19h1v1h-1zM34 19h1v1h-1zM6 20h1v1h-1zM8 20h1v1h-1zM9 20h1v1h-1zM12 20h1v1h-1zM15 20h1v1h-1zM17 20h1v1h-1zM18 20h1v1h-1zM20 20h1v1h-1zM23 20h1v1h-1zM24 20h1v1h-1zM27 20h1v1h-1zM28 20h1v1h-1zM32 20h1v1h-1zM33 20h1v1h-1zM34 20h1v1h-1zM2 21h1v1h-1zM4 21h1v1h-1zM9 21h1v1h-1zM10 21h1v1h-1zM13 21h1v1h-1zM14 21h1v1h-1zM16 21h1v1h-1zM17 21h1v1h-1zM19 21h1v1h-1zM23 21h1v1h-1zM28 21h1v1h-1zM29 21h1v1h-1zM30 21h1v1h-1zM33 21h1v1h-1zM34 21h1v1h-1zM3 22h1v1h-1zM4 22h1v1h-1zM5 22h1v1h-1zM6 22h1v1h-1zM8 22h1v1h-1zM9 22h1v1h-1zM10 22h1v1h-1zM13 22h1v1h-1zM15 22h1v1h-1zM16 22h1v1h-1zM17 22h1v1h-1zM19 22h1v1h-1zM23 22h1v1h-1zM26 22h1v1h-1zM28 22h1v1h-1zM31 22h1v1h-1zM34 22h1v1h-1zM3 23h1v1h-1zM4 23h1v1h-1zM11 23h1v1h-1zM13 23h1v1h-1zM14 23h1v1h-1zM16 23h1v1h-1zM18 23h1v1h-1zM21 23h1v1h-1zM22 23h1v1h-1zM23 23h1v1h-1zM25 23h1v1h-1zM26 23h1v1h-1zM28 23h1v1h-1zM31 23h1v1h-1zM33 23h1v1h-1zM34 23h1v1h-1zM2 24h1v1h-1zM5 24h1v1h-1zM6 24h1v1h-1zM7 24h1v1h-1zM8 24h1v1h-1zM11 24h1v1h-1zM13 24h1v1h-1zM14 24h1v1h-1zM15 24h1v1h-1zM16 24h1v1h-1zM17 24h1v1h-1zM18 24h1v1h-1zM19 24h1v1h-1zM27 24h1v1h-1zM29 24h1v1h-1zM31 24h1v1h-1zM33 24h1v1h-1zM34 24h1v1h-1zM3 25h1v1h-1zM4 25h1v1h-1zM5 25h1v1h-1zM7 25h1v1h-1zM11 25h1v1h-1zM12 25h1v1h-1zM13 25h1v1h-1zM14 25h1v1h-1zM17 25h1v1h-1zM19 25h1v1h-1zM21 25h1v1h-1zM22 25h1v1h-1zM23 25h1v1h-1zM24 25h1v1h-1zM25 25h1v1h-1zM30 25h1v1h-1zM33 25h1v1h-1zM34 25h1v1h-1zM2 26h1v1h-1zM4 26h1v1h-1zM8 26h1v1h-1zM10 26h1v1h-1zM11 26h1v1h-1zM13 26h1v1h-1zM14 26h1v1h-1zM17 26h1v1h-1zM18 26h1v1h-1zM19 26h1v1h-1zM21 26h1v1h-1zM23 26h1v1h-1zM25 26h1v1h-1zM26 26h1v1h-1zM27 26h1v1h-1zM28 26h1v1h-1zM29 26h1v1h-1zM30 26h1v1h-1zM33 26h1v1h-1zM10 27h1v1h-1zM11 27h1v1h-1zM16 27h1v1h-1zM17 27h1v1h-1zM18 27h1v1h-1zM20 27h1v1h-1zM22 27h1v1h-1zM23 27h1v1h-1zM24 27h1v1h-1zM26 27h1v1h-1zM30 27h1v1h-1zM31 27h1v1h-1zM34 27h1v1h-1zM2 28h1v1h-1zM3 28h1v1h-1zM4 28h1v1h-1zM5 28h1v1h-1zM6 28h1v1h-1zM7 28h1v1h-1zM8 28h1v1h-1zM10 28h1v1h-1zM11 28h1v1h-1zM12 28h1v1h-1zM14 28h1v1h-1zM15 28h1v1h-1zM16 28h1v1h-1zM18 28h1v1h-1zM19 28h1v1h-1zM20 28h1v1h-1zM22 28h1v1h-1zM23 28h1v1h-1zM24 28h1v1h-1zM25 28h1v1h-1zM26 28h1v1h-1zM28 28h1v1h-1zM30 28h1v1h-1zM32 28h1v1h-1zM33 28h1v1h-1zM34 28h1v1h-1zM2 29h1v1h-1zM8 29h1v1h-1zM11 29h1v1h-1zM13 29h1v1h-1zM14 29h1v1h-1zM15 29h1v1h-1zM16 29h1v1h-1zM18 29h1v1h-1zM20 29h1v1h-1zM22 29h1v1h-1zM23 29h1v1h-1zM26 29h1v1h-1zM30 29h1v1h-1zM33 29h1v1h-1zM34 29h1v1h-1zM2 30h1v1h-1zM4 30h1v1h-1zM5 30h1v1h-1zM6 30h1v1h-1zM8 30h1v1h-1zM10 30h1v1h-1zM11 30h1v1h-1zM13 30h1v1h-1zM14 30h1v1h-1zM17 30h1v1h-1zM19 30h1v1h-1zM20 30h1v1h-1zM21 30h1v1h-1zM22 30h1v1h-1zM23 30h1v1h-1zM26 30h1v1h-1zM27 30h1v1h-1zM28 30h1v1h-1zM29 30h1v1h-1zM30 30h1v1h-1zM31 30h1v1h-1zM33 30h1v1h-1zM2 31h1v1h-1zM4 31h1v1h-1zM5 31h1v1h-1zM6 31h1v1h-1zM8 31h1v1h-1zM11 31h1v1h-1zM13 31h1v1h-1zM14 31h1v1h-1zM15 31h1v1h-1zM16 31h1v1h-1zM20 31h1v1h-1zM21 31h1v1h-1zM22 31h1v1h-1zM23 31h1v1h-1zM24 31h1v1h-1zM30 31h1v1h-1zM32 31h1v1h-1zM33 31h1v1h-1zM34 31h1v1h-1zM2 32h1v1h-1zM4 32h1v1h-1zM5 32h1v1h-1zM6 32h1v1h-1zM8 32h1v1h-1zM10 32h1v1h-1zM11 32h1v1h-1zM15 32h1v1h-1zM16 32h1v1h-1zM17 32h1v1h-1zM19 32h1v1h-1zM22 32h1v1h-1zM23 32h1v1h-1zM24 32h1v1h-1zM25 32h1v1h-1zM26 32h1v1h-1zM30 32h1v1h-1zM32 32h1v1h-1zM34 32h1v1h-1zM2 33h1v1h-1zM8 33h1v1h-1zM10 33h1v1h-1zM12 33h1v1h-1zM13 33h1v1h-1zM15 33h1v1h-1zM17 33h1v1h-1zM23 33h1v1h-1zM30 33h1v1h-1zM31 33h1v1h-1zM33 33h1v1h-1zM2 34h1v1h-1zM3 34h1v1h-1zM4 34h1v1h-1zM5 34h1v1h-1zM6 34h1v1h-1zM7 34h1v1h-1zM8 34h1v1h-1zM11 34h1v1h-1zM13 34h1v1h-1zM16 34h1v1h-1zM17 34h1v1h-1zM19 34h1v1h-1zM22 34h1v1h-1zM23 34h1v1h-1zM24 34h1v1h-1zM25 34h1v1h-1zM26 34h1v1h-1zM27 34h1v1h-1zM28 34h1v1h-1zM30 34h1v1h-1zM33 34h1v1h-1zM34 34h1v1h-1z"/></svg>
-          </div>
-          <div>
-            <h2>Настоящие деньги — только на пиво</h2>
-            <p>
-              Код ведёт на сбор в корпоративном мессенджере: скинуться команде
-              на пиво после хакатона. Сумма любая, участие добровольное.
-            </p>
-            <p class="note">
-              Это шутка между коллегами. Доли в компании и обязательств взамен
-              нет.
-            </p>
+          <div class="form-card">
+            <form id="interest-form" novalidate>
+              <fieldset>
+                <legend>Что вас интересует</legend>
+                <div class="roles">
+                  <input
+                    type="radio"
+                    name="interest"
+                    id="r-early"
+                    value="early_access"
+                    checked
+                  />
+                  <label for="r-early">
+                    <b>Ранний доступ</b>
+                    <span>устройство себе</span>
+                  </label>
+
+                  <input
+                    type="radio"
+                    name="interest"
+                    id="r-pilot"
+                    value="pilot"
+                  />
+                  <label for="r-pilot">
+                    <b>Пилот</b>
+                    <span>для команды</span>
+                  </label>
+
+                  <input
+                    type="radio"
+                    name="interest"
+                    id="r-investor"
+                    value="investor"
+                  />
+                  <label for="r-investor">
+                    <b>Инвестиции</b>
+                    <span>обсудить раунд</span>
+                  </label>
+
+                  <input
+                    type="radio"
+                    name="interest"
+                    id="r-partner"
+                    value="partner"
+                  />
+                  <label for="r-partner">
+                    <b>Партнёрство</b>
+                    <span>железо и каналы</span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <label class="f" for="email">
+                <span>Почта<span class="req" aria-hidden="true">*</span></span>
+              </label>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                required
+                maxlength="254"
+                autocomplete="email"
+                inputmode="email"
+                placeholder="name@company.com"
+                aria-describedby="email-err"
+              />
+              <span class="field-err" id="email-err" aria-live="polite"></span>
+
+              <label class="f" for="name">
+                <span>Имя или компания</span>
+                <span class="opt">необязательно</span>
+              </label>
+              <input
+                type="text"
+                id="name"
+                name="name"
+                maxlength="80"
+                autocomplete="name"
+                placeholder="как к вам обращаться"
+              />
+
+              <label class="f" for="note">
+                <span>Комментарий</span>
+                <span class="opt">необязательно</span>
+              </label>
+              <textarea
+                id="note"
+                name="note"
+                rows="2"
+                maxlength="500"
+                placeholder="сколько устройств, какой агент или вопрос"
+              ></textarea>
+
+              <div class="hp" aria-hidden="true">
+                <label for="website">Website</label>
+                <input
+                  type="text"
+                  id="website"
+                  name="website"
+                  tabindex="-1"
+                  autocomplete="off"
+                />
+              </div>
+
+              <button class="btn" type="submit" id="submit-btn">
+                Оставить контакт
+              </button>
+              <div id="form-status" role="status" aria-live="polite"></div>
+              <p class="legal">
+                Используем почту только для связи по Тамагенту и не передаём
+                контакты третьим лицам.
+              </p>
+            </form>
+
+            <div id="form-done" class="done-panel" hidden tabindex="-1">
+              <div class="done-mark" aria-hidden="true">
+                <svg
+                  width="26"
+                  height="26"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M5 13l4 4L19 7" />
+                </svg>
+              </div>
+              <h3>Контакт записан</h3>
+              <p id="done-summary"></p>
+              <p class="note">
+                Если появятся детали, отправьте ещё одно сообщение, и мы
+                свяжем его с тем же адресом.
+              </p>
+              <button class="btn-ghost" type="button" id="send-another">
+                Отправить ещё один контакт
+              </button>
+            </div>
           </div>
         </div>
       </section>
 
       <section id="numbers">
-        <h2>Цифры за оценкой</h2>
+        <h2>Экономика и рынок</h2>
         <div class="chart">
           <h3>Из чего складываются $99 за устройство</h3>
           <p class="note src">
@@ -1142,7 +1405,7 @@
       </section>
 
       <section id="funds">
-        <h2>На что пойдут деньги</h2>
+        <h2>Бюджет пилотной партии</h2>
         <div class="funds">
           <div>
             <b>около $31 тыс.</b
@@ -1162,10 +1425,10 @@
       </section>
 
       <footer>
-        <p>Команда: Hustler, Hacker, Hipster.</p>
+        <p>Тамагент · настольный интерфейс для ИИ-агентов.</p>
         <p class="legal" style="margin-top: 0">
-          Хакатон-демо. Денег не списываем, это не оферта и не предложение
-          ценных бумаг.
+          Расчёты себестоимости и плана продаж предварительные. Материалы на
+          сайте не являются публичной офертой.
         </p>
       </footer>
     </main>
@@ -1175,196 +1438,178 @@
     <script>
       (function () {
         const $ = (id) => document.getElementById(id);
-        const CAP = 100,
-          UNIT = 500000,
-          KEY = "tamagent-round-v1"; // 100 cells of 0.1% = the 10% round
-        const q = new URLSearchParams(location.search),
-          demo = q.get("demo");
         const calm =
           window.matchMedia &&
           matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+        const LABELS = {
+          early_access: "ранний доступ",
+          pilot: "пилот в команде",
+          investor: "инвестиции",
+          partner: "партнёрство",
+        };
 
-        /* ---- state: pledges live in localStorage; the page works without it; ?demo runs stay in memory ---- */
-        let pledges = [];
-        function load() {
-          try {
-            const v = JSON.parse(localStorage.getItem(KEY) || "[]");
-            if (Array.isArray(v))
-              pledges = v.filter(
-                (p) =>
-                  p && typeof p.who === "string" && [1, 5, 10].includes(p.n),
-              );
-          } catch (e) {
-            pledges = [];
-          }
-        }
-        function save() {
-          if (demo) return;
-          try {
-            localStorage.setItem(KEY, JSON.stringify(pledges));
-          } catch (e) {}
-        }
-        function reset() {
-          pledges = [];
-          try {
-            localStorage.removeItem(KEY);
-          } catch (e) {}
-          say("Раунд сброшен");
-          draw();
-        }
-        if (q.get("reset")) {
-          try {
-            localStorage.removeItem(KEY);
-          } catch (e) {}
-        } else if (!demo) load();
-        const taken = () => Math.min(CAP, 1 + pledges.reduce((a, p) => a + p.n, 0));
+        /* ---- interest form ---- */
+        const form = $("interest-form");
+        const emailInput = $("email");
+        const nameInput = $("name");
+        const noteInput = $("note");
+        const websiteInput = $("website");
+        const emailErr = $("email-err");
+        const statusEl = $("form-status");
+        const submitBtn = $("submit-btn");
+        const donePanel = $("form-done");
+        const doneSummary = $("done-summary");
+        const sendAnother = $("send-another");
+        const petNote = $("pet-note");
+        const emit = (event, extra) =>
+          window.__tamaTrack && window.__tamaTrack(event, extra);
 
-        /* ---- formatting ---- */
-        const pct = (n) => String(n / 10).replace(".", ",") + "%";
-        function rub(n) {
-          const v = n * UNIT;
-          return v === 0
-            ? "0 руб."
-            : v < 1e6
-              ? v / 1e3 + " тыс. руб."
-              : String(v / 1e6).replace(".", ",") + " млн руб.";
+        let petMode = "idle";
+        let partyUntil = 0;
+        let formStarted = false;
+
+        function setPet(mode, title, detail) {
+          petMode = mode;
+          if (!petNote) return;
+          petNote.textContent = "";
+          const strong = document.createElement("strong");
+          strong.textContent = title;
+          petNote.appendChild(strong);
+          petNote.appendChild(document.createTextNode(detail));
         }
 
-        /* ---- the round ---- */
-        const cap = $("cap"),
-          cells = [];
-        for (let i = 0; i < CAP; i++) {
-          const c = document.createElement("div");
-          c.className = "cell";
-          cap.appendChild(c);
-          cells.push(c);
+        function setEmailError(msg) {
+          emailErr.textContent = msg || "";
+          if (msg) emailInput.setAttribute("aria-invalid", "true");
+          else emailInput.removeAttribute("aria-invalid");
         }
-        let partyUntil = 0,
-          lastCount = 1;
-        function say(text, err) {
-          const s = $("status");
-          s.textContent = text;
-          s.className = err ? "err" : "";
+
+        function setStatus(msg, isErr) {
+          statusEl.textContent = msg || "";
+          statusEl.className = isErr ? "err" : "";
         }
-        function draw(fresh) {
-          const t = taken();
-          cells[0].className = "cell initial";
-          cells[0].dataset.tip = "Занято\n0,1% за 500 тыс. руб.";
-          let i = 1;
-          pledges.forEach((p) => {
-            for (let k = 0; k < p.n && i < CAP; k++, i++) {
-              const c = cells[i];
-              c.className =
-                "cell sold" + (fresh && i >= lastCount ? " pop" : "");
-              c.dataset.tip = p.who + "\n" + pct(p.n) + " за " + rub(p.n);
+
+        emailInput.addEventListener("input", () => {
+          if (emailInput.getAttribute("aria-invalid")) setEmailError("");
+          if (statusEl.textContent) setStatus("");
+        });
+        [emailInput, nameInput, noteInput].forEach((el) => {
+          el.addEventListener("focus", () => {
+            if (petMode === "idle") petMode = "work";
+            if (!formStarted) {
+              formStarted = true;
+              emit("form_start", { target: el.id });
             }
           });
-          for (; i < CAP; i++) {
-            cells[i].className = "cell";
-            cells[i].dataset.tip = "Свободно\n0,1% за 500 тыс. руб.";
-          }
-          lastCount = t;
-          $("sum").textContent = rub(t);
-          $("of").textContent =
-            t >= CAP
-              ? "раунд закрыт: 10% за 50 млн руб."
-              : "собрано из 50 млн руб., занято " + pct(t) + " из 10%";
-          const ul = $("latest");
-          ul.textContent = "";
-          if (!pledges.length) {
-            const li = document.createElement("li"),
-              s = document.createElement("span");
-            s.className = "empty";
-            s.textContent = "Первая клетка уже занята.";
-            li.appendChild(s);
-            ul.appendChild(li);
-          }
-          pledges
-            .slice(-5)
-            .reverse()
-            .forEach((p) => {
-              const li = document.createElement("li"),
-                a = document.createElement("span"),
-                b = document.createElement("span");
-              a.textContent = p.who;
-              b.textContent = pct(p.n) + " за " + rub(p.n);
-              li.appendChild(a);
-              li.appendChild(b);
-              ul.appendChild(li);
-            });
-          const left = CAP - t;
-          [
-            ["s1", 1],
-            ["s5", 5],
-            ["s10", 10],
-          ].forEach(([id, n]) => {
-            const el = $(id);
-            el.disabled = n > left;
-            if (el.disabled && el.checked) el.checked = false;
+          el.addEventListener("blur", () => {
+            if (petMode === "work") petMode = "idle";
           });
-          if (
-            left > 0 &&
-            !document.querySelector("input[name=share]:checked")
-          ) {
-            const first = [$("s10"), $("s5"), $("s1")].find((e) => !e.disabled);
-            if (first) first.checked = true;
-          }
-          $("go").disabled = left <= 0;
-          $("who").disabled = left <= 0;
-          if (left <= 0) say("Раунд закрыт: 10% за 50 млн руб. Спасибо!");
-        }
-        function pledge(who, n) {
-          who = (who || "").trim().slice(0, 24);
-          if (!who) {
-            say("Впишите имя или ник — так мы запишем долю", true);
-            $("who").focus();
-            return false;
-          }
-          if (n > CAP - taken()) {
-            say("Столько уже не осталось, выберите долю меньше", true);
-            return false;
-          }
-          pledges.push({ who, n, ts: Date.now() });
-          save();
-          say("Инвестиция записана: " + who + ", " + pct(n) + " за " + rub(n));
-          partyUntil = performance.now() + 3600;
-          $("device").classList.add("party");
-          draw(true);
-          return true;
-        }
-        $("form").addEventListener("submit", (e) => {
+        });
+
+        form.addEventListener("submit", async (e) => {
           e.preventDefault();
-          const pick = document.querySelector("input[name=share]:checked");
-          if (!pick) {
-            say("Выберите долю", true);
+          setEmailError("");
+          setStatus("");
+
+          const email = emailInput.value.trim();
+          if (!email) {
+            setEmailError("Укажите почту — без неё мы не сможем ответить.");
+            emailInput.focus();
             return;
           }
-          if (pledge($("who").value, Number(pick.value))) $("who").value = "";
-        });
-        // rehearsal reset: Shift+Alt+R (or open the page with ?reset=1)
-        document.addEventListener("keydown", (e) => {
-          if (e.shiftKey && e.altKey && e.code === "KeyR") {
-            e.preventDefault();
-            reset();
+          if (!EMAIL_RE.test(email)) {
+            setEmailError("Проверьте адрес почты — например, alex@company.com.");
+            emailInput.focus();
+            return;
+          }
+
+          const picked = form.querySelector('input[name="interest"]:checked');
+          const interest = picked ? picked.value : "early_access";
+          const payload = {
+            email,
+            interest,
+            name: nameInput.value.trim(),
+            note: noteInput.value.trim(),
+            website: websiteInput.value,
+          };
+
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Отправляем…";
+          setPet("work", "Записываем контакт", "Передаём заявку команде Тамагента.");
+
+          try {
+            const resp = await fetch("/api/interest", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload),
+            });
+            const data = await resp.json().catch(() => ({}));
+            if (!resp.ok || !data.ok) {
+              emit("form_submit_err", { target: interest, value: String(resp.status) });
+              if (data.field === "email" && data.error) {
+                setEmailError(data.error);
+                emailInput.focus();
+              } else {
+                setStatus(
+                  data.error ||
+                    "Не удалось отправить заявку. Попробуйте ещё раз чуть позже.",
+                  true,
+                );
+              }
+              setPet(
+                "idle",
+                "Отвечаем лично",
+                "Пишем только по делу — без автоматических рассылок и спама.",
+              );
+              return;
+            }
+
+            const track = LABELS[interest] || "ранний доступ";
+            emit("form_submit_ok", { target: interest });
+            doneSummary.textContent =
+              "Записали " +
+              email +
+              " (" +
+              track +
+              "). Свяжемся с вами, когда будем готовы показать пилот и детали первой партии.";
+            form.hidden = true;
+            donePanel.hidden = false;
+            donePanel.focus({ preventScroll: true });
+            partyUntil = performance.now() + 4500;
+            $("device").classList.add("party");
+            setPet("happy", "Заявка у команды", "Спасибо — напишем на " + email + ".");
+          } catch (err) {
+            setStatus(
+              "Не удалось связаться с сервером. Проверьте интернет и попробуйте ещё раз.",
+              true,
+            );
+            setPet(
+              "idle",
+              "Отвечаем лично",
+              "Пишем только по делу — без автоматических рассылок и спама.",
+            );
+          } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Оставить контакт";
           }
         });
 
-        /* ---- countdown to local midnight ---- */
-        function tick() {
-          const now = new Date(),
-            end = new Date(now);
-          end.setHours(24, 0, 0, 0);
-          const s = Math.max(0, Math.floor((end - now) / 1000)),
-            p = (x) => String(x).padStart(2, "0");
-          $("clock").textContent =
-            p(Math.floor(s / 3600)) +
-            ":" +
-            p(Math.floor((s % 3600) / 60)) +
-            ":" +
-            p(s % 60);
-        }
-        tick();
-        setInterval(tick, 1000);
+        sendAnother.addEventListener("click", () => {
+          form.reset();
+          setEmailError("");
+          setStatus("");
+          partyUntil = 0;
+          $("device").classList.remove("party");
+          donePanel.hidden = true;
+          form.hidden = false;
+          setPet(
+            "idle",
+            "Отвечаем лично",
+            "Пишем только по делу, без автоматических рассылок и спама.",
+          );
+          emailInput.focus();
+        });
 
         /* ---- device picture: crop the render around the device and put a live screen on its glass ---- */
         const P = (window.PLATES && window.PLATES.hero) || {
@@ -1374,11 +1619,11 @@
         };
         const s0 = P.screens[0],
           box = $("device"),
-          k = 560 / 1240,
+          k = 540 / 1240,
           cx = s0.x + s0.w / 2,
           cy = s0.y + s0.h / 2 + 40;
         const ox = cx - 620,
-          oy = cy - 620 * (620 / 560);
+          oy = cy - 620 * (600 / 540);
         ["plate", "glow"].forEach((id) => {
           const im = $(id);
           im.style.width = P.w * k + "px";
@@ -1388,8 +1633,12 @@
             im.style.display = "none";
           });
         });
-        const fitDevice = () => { const w = box.parentElement.clientWidth; box.style.setProperty("--z", Math.min(1, w / 560).toFixed(3)); };
-        addEventListener("resize", fitDevice); fitDevice();
+        const fitDevice = () => {
+          const w = box.parentElement.clientWidth;
+          box.style.setProperty("--z", Math.min(1, w / 540).toFixed(3));
+        };
+        addEventListener("resize", fitDevice);
+        fitDevice();
         const scr = $("screen");
         scr.style.left = (s0.x - ox) * k + "px";
         scr.style.top = (s0.y - oy) * k + "px";
@@ -1397,19 +1646,25 @@
         scr.style.height = s0.h * k + "px";
         scr.style.borderRadius = (s0.r || 0) * k + "px";
 
-        /* ---- the creature: idle, celebrates a pledge, grows with the round ---- */
+        /* ---- the creature: idle by default, types while filling the form, celebrates after submit ---- */
         function frame(ms) {
           const T = window.Tama;
-          if (!T) return; // no tama.js: the page still reads
-          const party = ms < partyUntil,
-            closed = taken() >= CAP,
-            t = calm ? 0.4 : ms / 1000;
+          if (!T) return;
+          const party = ms < partyUntil;
+          const t = calm ? 0.4 : ms / 1000;
           if (!party) box.classList.remove("party");
-          const state = party || closed ? "happy" : "idle",
-            stage = taken() >= 66 ? 3 : taken() >= 33 ? 2 : 1;
+          const screenState = party ? "happy" : "idle";
+          const dockState = party ? "happy" : petMode;
+          const dockStage = dockState === "happy" ? 2 : 1;
           try {
-            T.drawScreen(scr, { state, stage: 1, zoom: 2, t });
-            T.drawScreen($("pet"), { bare: true, state, stage, baseY: 24, t });
+            T.drawScreen(scr, { state: screenState, stage: 1, zoom: 2, t });
+            T.drawScreen($("pet"), {
+              bare: true,
+              state: dockState,
+              stage: dockStage,
+              baseY: 24,
+              t,
+            });
           } catch (e) {
             return;
           }
@@ -1454,41 +1709,6 @@
           tip.style.top = e.clientY + "px";
           tip.style.opacity = 1;
         });
-
-        draw();
-        /* ---- scripted runs for checks: ?demo=1 makes two pledges, ?demo=cap fills the round; nothing is stored ---- */
-        if (demo === "1") {
-          pledge("Аня", 5);
-          pledge("Борис", 10);
-        }
-        if (demo === "cap") {
-          const names = [
-            "Аня",
-            "Борис",
-            "Вера",
-            "Глеб",
-            "Дина",
-            "Егор",
-            "Жанна",
-            "Зоя",
-            "Илья",
-            "Кира",
-            "Лев",
-          ];
-          let i = 0;
-          while (taken() < CAP)
-            pledge(
-              names[i++ % names.length],
-              Math.min(
-                10,
-                CAP - taken() >= 10 ? 10 : CAP - taken() >= 5 ? 5 : 1,
-              ),
-            );
-        }
-        if (demo) {
-          document.documentElement.dataset.taken = taken();
-          partyUntil = 0;
-        }
       })();
     </script>
     <script>
@@ -1605,6 +1825,7 @@
           function open() {
             if (state === "film") return;
             state = "film"; sec.dataset.state = "film"; target = 1;
+            if (window.__tamaTrack) window.__tamaTrack("film_open");
             showEnd(false);
             if (atEnd()) { try { vid.currentTime = 0; } catch (e) {} }
             vid.muted = false; unmute.hidden = true;
@@ -1616,6 +1837,9 @@
           function close(byUser) {
             if (state !== "film") return;
             state = "portal"; sec.dataset.state = "portal"; target = 0; refocus = !!byUser;
+            if (byUser && window.__tamaTrack && vid.duration > 0) {
+              window.__tamaTrack("film_close", { value: Math.round((vid.currentTime / vid.duration) * 100) + "%" });
+            }
             vid.pause(); vid.controls = false; showEnd(false); label();
             kick();
           }
@@ -1644,14 +1868,26 @@
               if (pr && pr.then) pr.then(() => { const o = screen.orientation; if (o && o.lock) o.lock("landscape").catch(() => {}); }).catch(() => {});
             } else vid.webkitEnterFullscreen();
           });
+          const milestones = new Set();
+          vid.addEventListener("timeupdate", () => {
+            if (!vid.duration || !window.__tamaTrack) return;
+            const pct = (vid.currentTime / vid.duration) * 100;
+            for (const m of [25, 50, 75]) {
+              if (pct >= m && !milestones.has(m)) {
+                milestones.add(m);
+                window.__tamaTrack("film_progress", { value: m + "%" });
+              }
+            }
+          });
           vid.addEventListener("ended", () => {
+            if (window.__tamaTrack) window.__tamaTrack("film_complete");
             if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
             else if (vid.webkitDisplayingFullscreen && vid.webkitExitFullscreen) vid.webkitExitFullscreen();
             if (state === "film") showEnd(true);
           });
           vid.addEventListener("playing", () => showEnd(false));
           $(".again").addEventListener("click", () => { try { vid.currentTime = 0; } catch (e) {} showEnd(false); start(); stage.focus({ preventScroll: true }); });
-          $(".end .btn").addEventListener("click", () => close(false)); // the link itself scrolls to the round
+          $(".end .btn").addEventListener("click", () => close(false)); // the link itself scrolls to the form
 
           // leave the first screen and the film stops with it; nothing keeps playing out of sight
           let ratio = 1;
@@ -1669,6 +1905,111 @@
           sec.classList.remove("js"); vid.controls = true; vid.removeAttribute("style"); if (poster) vid.setAttribute("poster", poster);
           console.warn("film portal off:", e);
         }
+      })();
+    </script>
+    <script>
+      /* ---- first-party, cookie-free visitor & funnel telemetry -> POST /api/track ---- */
+      (function () {
+        if (navigator.doNotTrack === "1" || window.doNotTrack === "1") return;
+        const startedAt = Date.now();
+        const sid =
+          (window.crypto && crypto.randomUUID
+            ? crypto.randomUUID().slice(0, 12)
+            : Math.random().toString(36).slice(2, 14));
+        const qs = new URLSearchParams(location.search);
+        const base = {
+          sid,
+          path: location.pathname,
+          ref: document.referrer || "",
+          utm_source: qs.get("utm_source") || "",
+          utm_medium: qs.get("utm_medium") || "",
+          utm_campaign: qs.get("utm_campaign") || "",
+          lang: navigator.language || "",
+          tz:
+            (Intl.DateTimeFormat &&
+              Intl.DateTimeFormat().resolvedOptions().timeZone) ||
+            "",
+        };
+
+        let maxScroll = 0;
+        function updateScroll() {
+          const doc = document.documentElement;
+          const total = Math.max(1, doc.scrollHeight - window.innerHeight);
+          const pct = Math.min(100, Math.round((window.scrollY / total) * 100));
+          if (pct > maxScroll) maxScroll = pct;
+        }
+        addEventListener("scroll", updateScroll, { passive: true });
+        updateScroll();
+
+        function send(event, extra) {
+          try {
+            const payload = JSON.stringify(
+              Object.assign(
+                {
+                  event,
+                  vw: window.innerWidth,
+                  vh: window.innerHeight,
+                },
+                base,
+                extra || {},
+              ),
+            );
+            if (navigator.sendBeacon) {
+              const blob = new Blob([payload], { type: "application/json" });
+              if (navigator.sendBeacon("/api/track", blob)) return;
+            }
+            fetch("/api/track", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: payload,
+              keepalive: true,
+            }).catch(() => {});
+          } catch (e) {}
+        }
+
+        window.__tamaTrack = send;
+        send("pageview");
+
+        const seen = new Set();
+        if ("IntersectionObserver" in window) {
+          const io = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((en) => {
+                if (en.isIntersecting && en.target.id && !seen.has(en.target.id)) {
+                  seen.add(en.target.id);
+                  send("section_view", { target: en.target.id });
+                }
+              });
+            },
+            { threshold: 0.35 },
+          );
+          ["overview", "interest", "numbers", "funds"].forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) io.observe(el);
+          });
+        }
+
+        document.addEventListener("click", (e) => {
+          const a = e.target.closest && e.target.closest("a[href^='#']");
+          if (!a) return;
+          const href = a.getAttribute("href");
+          if (href) send("cta_click", { target: href.slice(1) });
+        });
+
+        let exited = false;
+        function flushExit() {
+          if (exited) return;
+          exited = true;
+          updateScroll();
+          send("page_exit", {
+            dwell: Math.round((Date.now() - startedAt) / 1000),
+            scroll: maxScroll,
+          });
+        }
+        document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState === "hidden") flushExit();
+        });
+        addEventListener("pagehide", flushExit);
       })();
     </script>
   </body>
